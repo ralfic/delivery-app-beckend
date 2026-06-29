@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  fullName  String
+  email     String   @unique
+  phone     String
+  password  String   
+  
+  address   String?
+  
+  orders    Order[]  
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Shop {
+  id       String    @id @default(uuid())
+  name     String
+  rating   Float     @default(0.0)
+  
+  products Product[]
+  orders   Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("shops")
+}
+
+model Product {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  price       Float
+  imageUrl    String?
+  category    ProductCategory      @default(OTHER)
+  
+  shopId      String
+  shop        Shop        @relation(fields: [shopId], references: [id])
+  orderItems  OrderItem[]
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@map("products")
+}
+
+model Order {
+  id          String      @id @default(uuid())
+  totalAmount Float
+  status      OrderStatus @default(PENDING) 
+
+  destination_address     String
+  
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  
+  shopId      String
+  shop        Shop        @relation(fields: [shopId], references: [id])
+  
+  items       OrderItem[]
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  quantity  Int
+  price     Float  
+  
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id])
+  
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("order_items")
+}
+
+model Coupon {
+  id        String  @id @default(uuid())
+  code      String  @unique
+  discount  Float
+  name      String
+  description String?
+  active    Boolean @default(true)
+  color     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("coupons")
+}
+
+enum OrderStatus {
+  PENDING
+  DELIVERING
+  COMPLETED
+  CANCELED
+}
+
+enum ProductCategory {
+  MAINS
+  SIDES
+  BEVERAGES
+  DESSERTS
+  OTHER
+}
